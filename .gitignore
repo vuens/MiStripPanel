@@ -1,0 +1,20 @@
+# 虚拟环境 / 打包产物
+.venv/
+build/
+dist/
+release/
+*.spec
+version_info.txt
+__pycache__/
+*.pyc
+
+# 本机运行产物（含账号凭据，绝不入库）
+config.json
+config.json.bak
+config.*.bak*
+cloud_cache.json
+cacert.pem
+*.log
+fault.txt
+_unzip_scan/
+*.zip
