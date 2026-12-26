@@ -11,7 +11,10 @@
 
 ## 下载即用
 
-到 [Releases](https://github.com/vuens/MiStripPanel/releases) 下载 `MiStripPanel-<版本>-win64.zip`，解压到任意文件夹，双击 `MiStripPanel.exe`。
+GitHub：[Releases](https://github.com/vuens/MiStripPanel/releases) · Gitee：[发行版](https://gitee.com/vuens/MiStripPanel/releases)
+
+下载 `MiStripPanel-<版本>-win64.zip`，解压到任意文件夹，双击 `MiStripPanel.exe`。
+国内下载走 Gitee 会快很多。
 
 程序是单文件绿色版，不写注册表（只有主动勾选「开机自启」「以系统服务启动」时才会写）。
 详细用法见包里的 `使用说明.txt`。
@@ -40,7 +43,7 @@
 ## 从源码运行
 
 ```powershell
-git clone https://github.com/vuens/MiStripPanel.git
+git clone https://github.com/vuens/MiStripPanel.git   # 或 https://gitee.com/vuens/MiStripPanel.git
 cd MiStripPanel
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
