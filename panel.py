@@ -39,8 +39,8 @@ RUN_NAME = "MiStripPanel"
 # 版本号：改完东西就把这里 +1（打包脚本 build.ps1 会读它，自动写进 exe 属性、
 # 发布目录名和 zip 名），别再靠手写发布包名字来区分版本
 APP_NAME = "显示器电源面板"
-APP_VERSION = "1.1.0"
-APP_DATE = "2026-12-26"
+APP_VERSION = "1.1.1"
+APP_DATE = "2026-12-28"
 
 APP_DIR = Path(__file__).resolve().parent
 CONFIG_NAME = "config.json"
@@ -2606,6 +2606,14 @@ def run_gui() -> int:
                         cb()
                     except Exception:
                         pass
+                # 任务栏页每张卡后面的小字用的是备注，改完备注要跟着换
+                refresh = getattr(self, "_taskbar_page_refresh", None)
+                if callable(refresh):
+                    try:
+                        refresh()
+                    except RuntimeError:
+                        # 设置窗口已经关掉了，刷新回调成了野指针
+                        self._taskbar_page_refresh = None
             return changed, followed
 
         def _hide_tile(self, siid):
@@ -5500,11 +5508,35 @@ def run_gui() -> int:
             outer.addStretch(1)
             return page
 
+        def _taskbar_remark(self, key):
+            """「按钮测试与备注」里给这一路填的备注：这个孔接的是什么。
+
+            没填就返回空串，由调用方退回面板上的按钮名。
+            """
+            key = str(key)
+            if key == "panel" or self._is_link_key(key):
+                return ""
+            try:
+                siid = int(key)
+            except Exception:
+                return ""
+            for item in self.tile_list:
+                try:
+                    if int(item.get("siid") or 0) == siid:
+                        note = str(item.get("note") or "").strip()
+                        if note:
+                            return note
+                except Exception:
+                    continue
+            return ""
+
         def _taskbar_note(self, key):
             """这一颗原本是哪一路：改过名也不会认错。返回（小字、悬停说明）。
 
-            小字直接用面板上的名字（备注同步），不再挂「S3 ·」这种槽位前缀 ——
-            实体插孔不是按 siid 顺序排的，标了反而误导。
+            小字用「按钮测试与备注」里填的备注（这个孔接的是什么），不用面板上的
+            按钮名 —— 单独改过按钮名之后面板上可能只剩个 emoji，看不出是哪一路；
+            没填备注才退回按钮名。也不挂「S3 ·」这种槽位前缀，实体插孔不是按 siid
+            顺序排的，标了反而误导。
             """
             key = str(key)
             if key == "panel":
@@ -5519,15 +5551,19 @@ def run_gui() -> int:
                     "直接拖到这张卡上，设完就显示在任务栏"
                 )
             base = self._taskbar_base_label(key)
+            remark = self._taskbar_remark(key) or base
+            seen = "面板上的名字：%s" % base
+            if remark != base:
+                seen = "备注：%s；%s" % (remark, seen)
             if key == "2":
-                return base, "插排总开关：一次开/关全部插孔（面板上的名字：%s）" % base
+                return remark, "插排总开关：一次开/关全部插孔（%s）" % seen
             if key == "3":
-                return base, "插排的指示灯，开关灯效（面板上的名字：%s）" % base
+                return remark, "插排的指示灯，开关灯效（%s）" % seen
             try:
                 siid = int(key)
             except Exception:
                 return "", ""
-            return base, "这一路是 siid %s，面板上的名字：%s" % (siid, base)
+            return remark, "这一路是 siid %s（%s）" % (siid, seen)
 
         def _taskbar_row(self, raw, parent=None):
             """任务栏页里的一张卡：勾选、就地改名、备注视别、摆哪一排、形状、大小、排序。"""
