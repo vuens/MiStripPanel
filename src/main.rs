@@ -1988,6 +1988,24 @@ fn main() {
                 let _ = window.set_position(tauri::LogicalPosition::new(px.max(0.0), py.max(0.0)));
             }
 
+            // 原版语义（panel.py:2803 `if not panel_hidden: show()`）：
+            // panel_hidden=false 就启动即把面板显示出来；true 就启动先收着，等热键/托盘叫出来。
+            // WebView2 初始化那一两拍里窗口还没真正可见，必须延后一拍再 show，否则显示不出。
+            {
+                let show_handle = handle.clone();
+                let hidden = cfg.panel_hidden;
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(std::time::Duration::from_millis(900)).await;
+                    if let Some(w) = show_handle.get_webview_window(WIN) {
+                        if hidden {
+                            let _ = w.hide();
+                        } else if !w.is_visible().unwrap_or(false) {
+                            let _ = w.show();
+                        }
+                    }
+                });
+            }
+
             let moved_handle = handle.clone();
             window.on_window_event(move |event| {
                 if let tauri::WindowEvent::Moved(pos) = event {
