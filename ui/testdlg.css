@@ -1,0 +1,98 @@
+/* 「按钮测试与备注」小窗 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font: 12px/1.55 "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  color: #23262c;
+  background: #f6f7f9;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+#app { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+
+.head { color: #8a93a0; font-weight: 600; }
+
+.tip { color: #7c8698; font-size: 11px; }
+
+.status { color: #7c8698; font-size: 11px; }
+
+#rows { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; }
+
+.row { display: grid; grid-template-columns: 20px 168px minmax(0, 1fr) 68px; gap: 6px; align-items: center; }
+
+.row .cap { color: #2a2e35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .cap.dim { color: #6e7787; }
+
+.row input[type="text"] {
+  min-width: 0;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid #d4d8df;
+  border-radius: 6px;
+  background: #fff;
+  color: #23262c;
+  font: inherit;
+  outline: none;
+}
+.row input[type="text"]:focus { border-color: #7aa8ff; }
+
+.row input[type="checkbox"] { width: 15px; height: 15px; accent-color: #3f7bf0; cursor: pointer; }
+
+.row button {
+  height: 26px;
+  border: 1px solid #d4d8df;
+  border-radius: 6px;
+  background: #fff;
+  color: #2a2e35;
+  font: inherit;
+  cursor: pointer;
+}
+.row button:hover { background: #eef1f6; }
+
+.acts { display: flex; gap: 8px; padding-top: 2px; }
+.acts button {
+  flex: 1;
+  height: 30px;
+  border: 1px solid #d4d8df;
+  border-radius: 7px;
+  background: #fff;
+  color: #2a2e35;
+  font: inherit;
+  cursor: pointer;
+}
+.acts button:hover { background: #eef1f6; }
+.acts button.primary { background: #3f7bf0; border-color: #3f7bf0; color: #fff; }
+.acts button.primary:hover { background: #2f6ae0; }
+.acts button:disabled { opacity: .55; cursor: default; }
+
+.close-line { display: flex; justify-content: flex-end; padding-top: 2px; }
+.close-line button {
+  width: 88px;
+  height: 28px;
+  border: 1px solid #d4d8df;
+  border-radius: 7px;
+  background: #fff;
+  color: #2a2e35;
+  font: inherit;
+  cursor: pointer;
+}
+.close-line button:hover { background: #eef1f6; }
+
+.empty { color: #7c8698; }
+
+/* 深色：跟着系统走，任务栏/设置都习惯暗底就一起暗 */
+@media (prefers-color-scheme: dark) {
+  body { background: #16181d; color: #e7e9ee; }
+  .row .cap { color: #e7e9ee; }
+  .row .cap.dim { color: #8b93a2; }
+  .row input[type="text"] { background: #1e2127; border-color: #343941; color: #e7e9ee; }
+  .row button, .acts button, .close-line button {
+    background: #1e2127; border-color: #343941; color: #e7e9ee;
+  }
+  .row button:hover, .acts button:hover, .close-line button:hover { background: #262a32; }
+  .acts button.primary { background: #3f7bf0; border-color: #3f7bf0; color: #fff; }
+  .head { color: #8b93a2; }
+  .tip, .status, .empty { color: #8b93a2; }
+}

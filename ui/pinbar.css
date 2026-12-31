@@ -1,0 +1,174 @@
+/* 任务栏小按钮：跟 Python 版 TaskbarPin 同一套画法 */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: default;
+}
+
+#bar { position: relative; width: 100%; height: 100%; }
+
+.pin {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: opacity .12s linear;
+}
+
+/* 按钮本体：照 panel.py::TaskbarPin._paint 的 margin=2.5 —— 那 2.5px 留白由 JS 里的
+   box.style.margin 负责；这里如果把 inset 也写成 2px，两者会叠加（2+2.5=4.5），
+   按钮实画比原版整整小一圈（实测 22 逻辑格的按钮只画出 13 逻辑 = 19 物理，
+   原版是 17 逻辑 = 27 物理）。inset 归零，只留 margin 这一处口径。 */
+.pin .box {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* 文字排版照 panel.py 的 _draw_lines：行高按字体 metrics（约 1.2em）算，
+   整块以行高为基准垂直居中，每行横向居中。
+   line-height 用 1 时汉字会贴行盒底、emoji 又贴顶，看起来就是「歪歪扭扭不居中」。 */
+.pin .txt {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.2;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.pin .txt i {
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.2em;
+  line-height: 1.2em;
+  text-align: center;
+}
+
+/* 快捷方式：有图标画图标，没图标画「＋」占位；名字单独起过且按钮够大时，图标在上名字在下 */
+.pin .lnk {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  pointer-events: none;
+}
+
+.pin .lnk img {
+  display: block;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+
+.pin .lnk.with-text {
+  justify-content: flex-start;
+  padding-top: 1px;
+}
+
+.pin .lnk .cap {
+  width: 100%;
+  margin-top: 1px;
+  text-align: center;
+  line-height: 1;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.pin .lnk .plus {
+  display: grid;
+  place-items: center;
+  line-height: 1;
+  font-weight: 600;
+  color: rgba(255, 255, 255, .72);
+  background: rgba(120, 130, 145, .38);
+  border: 1px dashed rgba(255, 255, 255, .45);
+}
+
+/* hover：淡淡一层白，跟 Python 的 46/255 一致 */
+.pin:hover .hover {
+  opacity: 1;
+}
+
+.pin .hover {
+  position: absolute;
+  inset: 0;
+  border-radius: 30%;
+  background: rgba(255, 255, 255, .18);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* 右键菜单 */
+.menu {
+  position: fixed;
+  min-width: 132px;
+  padding: 4px;
+  border-radius: 8px;
+  background: #1d1f24;
+  border: 1px solid rgba(255, 255, 255, .12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
+  font: 12px/1.6 "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  color: #e9eaee;
+  z-index: 99;
+}
+
+.menu[hidden] { display: none; }
+
+.menu .it {
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.menu .it:hover { background: rgba(255, 255, 255, .1); }
+.menu .sep { height: 1px; margin: 4px 6px; background: rgba(255, 255, 255, .1); }
+.menu .it.danger { color: #ff7b7b; }
+
+/* 「面板」那一颗：程序图标居中；沉底时图标 0.42 + 右下角 4px 灰点 */
+.pin .pnl {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+.pin .pnl img {
+  display: block;
+  object-fit: contain;
+  -webkit-user-drag: none;
+}
+.pin .pnl .dimdot {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(158, 166, 178, .9);
+}
+
+/* 菜单层停用：这排按钮窗口只有任务栏那条高，窗口内浮层必被裁成黑块 */
+.menu { display: none !important; }

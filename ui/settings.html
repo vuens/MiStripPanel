@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>MiStripPanel 详细设置</title>
+<link rel="stylesheet" href="settings.css" />
+</head>
+<body>
+<div id="app">
+  <!-- 自绘标题栏（原程序也是自绘：系统标题栏在圆角窗口上差几个像素） -->
+  <div class="bar" data-tauri-drag-region>
+    <span class="bar-title" data-tauri-drag-region>详细设置</span>
+    <span class="bar-ver" id="ver" data-tauri-drag-region>v2.0.0</span>
+    <div class="bar-space" data-tauri-drag-region></div>
+    <button class="x" id="btnCloseX" title="关闭">✕</button>
+  </div>
+
+  <!-- 页签：常规 / 任务栏 -->
+  <div class="tabs">
+    <button class="tab active" data-tab="common">常规</button>
+    <button class="tab" data-tab="taskbar">任务栏</button>
+  </div>
+
+  <div class="stack">
+    <!-- ============ 常规：左右两栏 ============ -->
+    <section class="page active" id="page-common">
+      <div class="cols">
+        <!-- 左栏 -->
+        <div class="col">
+          <div class="title">面板行为</div>
+          <label class="chk"><input type="checkbox" id="cLock"><span>固定位置（锁定后不可拖动，按钮上也不再弹右键菜单）</span></label>
+          <label class="chk"><input type="checkbox" id="cTop"><span>总在最前（压在其他窗口之上）</span></label>
+          <label class="chk"><input type="checkbox" id="cHeader"><span>显示标题栏</span></label>
+          <label class="chk"><input type="checkbox" id="cHover"><span>鼠标悬停按钮时，方向键微调位置（Shift 一次 10 像素）</span></label>
+          <label class="chk"><input type="checkbox" id="cPin"><span>任务栏开关按钮（在开始按钮右边）</span></label>
+          <button class="btn wide" id="btnShowHidden" hidden>显示隐藏的按钮（0）</button>
+
+          <div class="title">全局样式</div>
+          <div class="row"><span class="cap">配色风格</span><select id="fTheme"></select></div>
+          <div class="row"><span class="cap">按钮形状</span>
+            <select id="fShape">
+              <option value="square">正方形</option>
+              <option value="circle">圆形</option>
+              <option value="rect">横向 2:1 长方形</option>
+              <option value="rect_v">竖向 1:2 长方形</option>
+              <option value="custom">自定义比例</option>
+            </select>
+          </div>
+          <div class="row"><span class="cap">自定义比例</span>
+            <input id="fRatio" type="text" maxlength="12" placeholder="宽:高，例如 16:9、3:1、1:3" />
+            <button class="btn" id="btnRatio">应用</button>
+          </div>
+          <div class="row"><span class="cap">面板缩放</span><select id="fScale"></select></div>
+          <div class="row"><span class="cap">背景透明度</span><select id="fBg"></select></div>
+          <div class="row"><span class="cap">按钮透明度</span><select id="fBtn"></select></div>
+          <div class="row"><span class="cap">字体大小</span><select id="fFont"></select></div>
+
+          <div class="title">单个按钮样式</div>
+          <div class="row"><span class="cap">选择按钮</span>
+            <select id="fOne"></select>
+            <button class="btn" id="btnOneStyle">按钮样式</button>
+          </div>
+          <div class="grow"></div>
+        </div>
+
+        <div class="vline"></div>
+
+        <!-- 右栏 -->
+        <div class="col">
+          <div class="title">系统与快捷键</div>
+          <label class="chk"><input type="checkbox" id="cAutostart"><span>开机自启</span></label>
+          <label class="chk"><input type="checkbox" id="cService"><span>以系统服务启动（守护，被结束后自动拉起）</span></label>
+          <div class="row"><span class="cap">呼出快捷键</span>
+            <span class="hk" id="hkState">未设置（点右边设置）</span>
+            <button class="btn" id="btnHk">设置…</button>
+          </div>
+          <div class="hint">按一下叫到最上层，再按取消总在最前，再按隐藏面板（三段轮）。</div>
+
+          <div class="title">格子</div>
+          <div class="row"><span class="cap">格子数量</span>
+            <input class="spin" id="fCols" type="number" min="1" max="10" step="1" />
+            <span class="x">×</span>
+            <input class="spin" id="fRows" type="number" min="1" max="10" step="1" />
+          </div>
+          <div class="hint">横向 × 竖向；拖面板右边或下边也能增减格子</div>
+
+          <div class="title">操作</div>
+          <div class="row btns"><button class="btn" id="btnSnap">移到屏幕右下角</button><button class="btn" id="btnRefresh">立即刷新</button></div>
+          <div class="row btns"><button class="btn" id="btnCfgDir">打开配置目录</button><button class="btn" id="btnRelogin">重新登录米家</button></div>
+          <div class="row btns"><button class="btn" id="btnReloadCfg">重新读取配置</button><button class="btn" id="btnQuit">退出</button></div>
+
+          <div class="title">米家账户关联</div>
+          <div class="row acc">
+            <span class="cap2">账号 ID</span><input id="fUser" type="text" autocomplete="off" placeholder="账号 ID" />
+            <span class="cap2">设备号</span><input id="fDid" type="password" autocomplete="off" placeholder="设备号 did" />
+          </div>
+          <div class="row"><span class="cap">通行证</span>
+            <input id="fToken" type="password" autocomplete="off" placeholder="passToken，浏览器 Cookie 里那串长的" />
+            <label class="chk inline"><input type="checkbox" id="cShowToken"><span>显示</span></label>
+          </div>
+          <div class="row btns"><button class="btn" id="btnApplyAcc">应用并重连</button><button class="btn" id="btnTestDlg">按钮测试与备注…</button></div>
+          <div class="row tiprow">
+            <span class="hint">三项都能自己填，改完点「应用并重连」；不会取就点右边这个。</span>
+            <button class="btn" id="btnAccHelp">获取信息…</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 任务栏 ============ -->
+    <section class="page" id="page-taskbar">
+      <div class="tb">
+        <div class="tip">勾选哪一路，它就在开始按钮右边出现：左键开关、右键进设置。单击名字就能直接改；每行最后一项选「单行」就自己站一整颗、排在整排后面，选「双行」才进上排/下排的队列。</div>
+
+        <div class="tbline">
+          <span class="cap2">配色</span><select id="tkTheme" class="sel-small"></select>
+          <span class="spacer"></span>
+          <span class="cap2">不透明度</span><select id="tkOpacity" class="sel-small"></select>
+        </div>
+        <div class="tbline">
+          <span class="cap2">字号</span><select id="tkFont" class="sel-small"></select>
+          <span class="spacer"></span>
+          <span class="cap2">排布</span><select id="tkRows" class="sel-small"></select>
+        </div>
+
+        <div class="cards" id="cards"></div>
+
+        <div class="tbfoot">
+          <button class="btn" id="tkAll">全部显示</button>
+          <button class="btn" id="tkNone">全部隐藏</button>
+          <button class="btn" id="tkReset">恢复默认</button>
+          <button class="btn" id="tkAddLink" title="这一版还没接「快捷方式条目」">＋ 添加快捷方式</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="bottom">
+    <button class="btn" id="btnClose">关闭设置</button>
+  </div>
+
+  <!-- 「获取信息…」弹层 -->
+  <div class="modal" id="modalHelp" hidden>
+    <div class="modal-box">
+      <div class="modal-title">怎么拿到这三项</div>
+      <div class="modal-body">
+        <p><b>账号 ID</b>：浏览器登录小米账号后，cookie 里的 <code>userId</code>，是一串数字。</p>
+        <p><b>通行证 passToken</b>：同一份 cookie 里的 <code>passToken</code>，很长的一串。它等同于登录状态，别发给别人。</p>
+        <p><b>设备号 did</b>：米家 App → 插排 → 右上角设置 → 设备信息里的「设备 ID」。</p>
+        <p>三项填完点「应用并重连」，标题条右边的圆点变绿就是连上了。</p>
+      </div>
+      <div class="modal-foot"><button class="btn" id="btnHelpClose">知道了</button></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+<script src="settings.js"></script>
+</body>
+</html>

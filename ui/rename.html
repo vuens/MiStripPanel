@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>改个名字</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body {
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+    color: #eef2f7;
+    display: flex; align-items: stretch; justify-content: stretch;
+  }
+  .box {
+    flex: 1;
+    margin: 6px;
+    padding: 12px 14px 10px;
+    border-radius: 12px;
+    background: #20242b;
+    border: 1px solid rgba(255, 255, 255, .12);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .42);
+    display: flex; flex-direction: column; gap: 9px;
+    -webkit-user-select: none; user-select: none;
+  }
+  .cap { font-size: 12.5px; opacity: .72; }
+  input {
+    width: 100%; box-sizing: border-box;
+    padding: 6px 9px; font-size: 13px; font-family: inherit;
+    color: #eef2f7; background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .16); border-radius: 8px; outline: none;
+  }
+  input:focus { border-color: #3d7ff6; }
+  .ft { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+  .hint { font-size: 11px; opacity: .5; margin-right: auto; }
+  button {
+    padding: 5px 13px; font-size: 12px; font-family: inherit; cursor: pointer;
+    color: #eef2f7; background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .16); border-radius: 7px;
+  }
+  button:hover { background: rgba(255, 255, 255, .2); }
+  button.pri { background: #3d7ff6; border-color: transparent; color: #fff; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="cap">这一颗叫什么名字（留空 = 用默认名字）</div>
+  <input id="v" maxlength="40" spellcheck="false" />
+  <div class="ft">
+    <span class="hint">回车确定 · Esc 取消</span>
+    <button id="cancel">取消</button>
+    <button id="ok" class="pri">确定</button>
+  </div>
+</div>
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const { getCurrentWindow } = window.__TAURI__.window;
+  const q = new URLSearchParams(location.search);
+  const key = q.get('key') || '';
+  const input = document.getElementById('v');
+  input.value = q.get('label') || '';
+  const close = () => getCurrentWindow().close();
+  const submit = async () => {
+    const label = input.value.trim();
+    try { await invoke('link_rename', { key, label }); } catch (_) {}
+    close();
+  };
+  document.getElementById('cancel').addEventListener('click', close);
+  document.getElementById('ok').addEventListener('click', submit);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit();
+    else if (e.key === 'Escape') close();
+  });
+  window.addEventListener('focus', () => { input.focus(); input.select(); });
+  setTimeout(() => { input.focus(); input.select(); }, 30);
+</script>
+</body>
+</html>

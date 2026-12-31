@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>显示器电源面板</title>
+  <link rel="stylesheet" href="panel.css" />
+  <script>
+    window.addEventListener('error', function (e) {
+      try {
+        window.__TAURI__.core.invoke('log_client', {
+          msg: 'JS错误 ' + e.message + ' @ ' + (e.filename || '') + ':' + (e.lineno || 0),
+        });
+      } catch (_) {}
+    });
+  </script>
+</head>
+<body>
+  <div id="wrap">
+    <div id="card">
+      <div class="header hidden" id="header">
+        <span class="t" id="title">显示器电源</span>
+        <span class="dot" id="dot">●</span>
+      </div>
+      <div class="line hidden" id="line"></div>
+      <div class="board" id="board"></div>
+    </div>
+    <div class="grip" id="grip" title="拖这里改横向/竖向格子数"></div>
+  </div>
+
+  <div class="menu" id="menu"></div>
+
+  <div class="editor" id="editor">
+    <div class="cap" id="editorCap">改名字</div>
+    <input id="editorInput" type="text" spellcheck="false" />
+    <div class="row">
+      <button id="editorCancel">取消</button>
+      <button class="pri" id="editorOk">确定</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="panel.js"></script>
+</body>
+</html>

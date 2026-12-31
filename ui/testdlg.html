@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>按钮测试与备注</title>
+<link rel="stylesheet" href="testdlg.css">
+</head>
+<body>
+<div id="app">
+  <div class="head">按钮顺序与备注</div>
+  <p class="tip">
+    换了别的插排也不用数孔：点「识别并添加」自己问出有几路、把按键补齐，然后挨个闪一遍；对着变灯的那个口填备注，最后点「保存备注」。<br>
+    备注就是「这个孔接的是什么」。按钮上的字默认跟备注一样，所以改备注面板按钮也跟着改；单独改过按钮名的就只存备注，按钮字不动。<br>
+    左边的小勾是「设置里列出」：不勾只在设置页里藏起来，面板上的按钮照旧显示。
+  </p>
+  <div id="rows"></div>
+  <div id="status" class="status">点「识别并添加」先认出这台设备有几路；认完会自动挨个闪一遍。</div>
+  <div class="acts">
+    <button id="probe">识别并添加</button>
+    <button id="poll">轮询测试</button>
+    <button id="save" class="primary">保存备注</button>
+  </div>
+  <div class="close-line"><button id="close">关闭</button></div>
+</div>
+<script src="testdlg.js"></script>
+</body>
+</html>
