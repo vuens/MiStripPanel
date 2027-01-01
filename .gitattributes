@@ -1,0 +1,13 @@
+# 仓库语言统计只算 Rust：旧 Python 版留档、前端资源、打包脚本都不计入。
+# GitHub 按 linguist-detectable / linguist-vendored 判定，改完要等它重新统计一次。
+MiStripPanel-py/**  linguist-vendored=true linguist-detectable=false
+ui/**               linguist-detectable=false
+build.ps1           linguist-detectable=false
+# 构建脚本与文本文件统一 LF，Windows 侧仓库检出由 git 自己处理
+*.rs   text eol=lf
+*.toml text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+*.css  text eol=lf
+*.js   text eol=lf
+*.ps1  text eol=crlf
