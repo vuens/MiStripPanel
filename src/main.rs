@@ -444,10 +444,47 @@ fn save_config(app: tauri::AppHandle, state: tauri::State<'_, AppState>, cfg: se
     Ok(())
 }
 
+/// 在 IPC 回调 / 托盘菜单回调里**同步**建窗会把主线程钉死：WebView2 的窗口只能在事件循环
+/// 里建，回调里同步 build() 会让主线程去等一个永远不会被处理的消息，结果就是一块白板 +
+/// 标题栏「(未响应)」——任务栏小按钮右键弹设置窗时看到的就是这个。
+///
+/// 光把 build() 挪到别的线程也不行：Tauri 内部会跨线程等主线程执行建窗，主线程照样被卡住
+/// （窗口能出来，但整个进程从此不响应任何消息）。唯一正确的做法是把「建窗」投递给主线程
+/// 的事件循环（run_on_main_thread），让事件循环自己在泵消息的时候建 —— 建完就恢复。
+fn open_window_later<F>(app: &tauri::AppHandle, f: F)
+where
+    F: FnOnce() + Send + 'static,
+{
+    let app = app.clone();
+    std::thread::spawn(move || {
+        // 先让当前 IPC / 菜单事件彻底走完，再往主线程投
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        if let Err(e) = app.run_on_main_thread(f) {
+            log_line("window", &format!("run_on_main_thread failed: {e}"));
+        }
+    });
+}
+
+fn log_line(tag: &str, msg: &str) {
+    use std::io::Write;
+    let p = config::app_dir().join("debug.log");
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p) {
+        let _ = writeln!(f, "[{tag}] {msg}");
+    }
+}
+
 #[tauri::command]
 fn open_settings(app: tauri::AppHandle, tab: Option<String>) -> Result<(), String> {
-    let t = tab.as_deref().unwrap_or("common");
-    open_settings_win(&app, t).map_err(|e| e.to_string())
+    let t = tab.unwrap_or_else(|| "common".to_string());
+    let h = app.clone();
+    open_window_later(&app, move || {
+        match open_settings_win(&h, &t) {
+            Ok(()) => log_line("settings", &format!("open tab={t} ok")),
+            // 失败必须落日志：原来这里 `let _ =`，用户只看到「点了没反应」
+            Err(e) => log_line("settings", &format!("build failed: {e}")),
+        }
+    });
+    Ok(())
 }
 
 fn open_settings_win(app: &tauri::AppHandle, tab: &str) -> tauri::Result<()> {
@@ -823,7 +860,13 @@ fn fit_test(app: tauri::AppHandle, height: f64) -> Result<(), String> {
 
 #[tauri::command]
 fn open_test_dialog(app: tauri::AppHandle) -> Result<(), String> {
-    open_test_win(&app).map_err(|e| e.to_string())
+    let h = app.clone();
+    open_window_later(&app, move || {
+        if let Err(e) = open_test_win(&h) {
+            log_line("testdlg", &format!("build failed: {e}"));
+        }
+    });
+    Ok(())
 }
 
 fn open_test_win(app: &tauri::AppHandle) -> tauri::Result<()> {
@@ -1320,7 +1363,12 @@ fn build_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
                 }
             }
             "settings" => {
-                let _ = open_settings_win(app, "common");
+                let h = app.clone();
+                open_window_later(app, move || {
+                    if let Err(e) = open_settings_win(&h, "common") {
+                        log_line("settings", &format!("tray build failed: {e}"));
+                    }
+                });
             }
             "lock" => {
                 let now = !lock.is_checked().unwrap_or(false);
@@ -1616,18 +1664,23 @@ fn link_rename_dialog(app: tauri::AppHandle, key: String, label: String) -> Resu
         }
         _ => (200.0, 200.0),
     };
-    WebviewWindowBuilder::new(&app, "rename", WebviewUrl::App(url.into()))
-        .title("改个名字")
-        .decorations(false)
-        .transparent(true)
-        .shadow(false)
-        .resizable(false)
-        .always_on_top(true)
-        .skip_taskbar(true)
-        .inner_size(360.0, 132.0)
-        .position(wx, wy)
-        .build()
-        .map_err(|e| e.to_string())?;
+    let h = app.clone();
+    open_window_later(&app, move || {
+        let r = WebviewWindowBuilder::new(&h, "rename", WebviewUrl::App(url.into()))
+            .title("改个名字")
+            .decorations(false)
+            .transparent(true)
+            .shadow(false)
+            .resizable(false)
+            .always_on_top(true)
+            .skip_taskbar(true)
+            .inner_size(360.0, 132.0)
+            .position(wx, wy)
+            .build();
+        if let Err(e) = r {
+            log_line("rename", &format!("build failed: {e}"));
+        }
+    });
     Ok(())
 }
 
@@ -2046,7 +2099,16 @@ fn main() {
 
             // 任务栏小按钮：独立无边框窗，只占任务栏那一条
             {
-                let pin = WebviewWindowBuilder::new(app, PINBAR, WebviewUrl::App("pinbar.html".into()))
+                let pin_probe = if args.iter().any(|a| a == "--self-test-pinbar") {
+                    "?selftest=rc"
+                } else {
+                    ""
+                };
+                let pin = WebviewWindowBuilder::new(
+                    app,
+                    PINBAR,
+                    WebviewUrl::App(format!("pinbar.html{pin_probe}").into()),
+                )
                     .title("MiStripPanel 任务栏")
                     .decorations(false)
                     .transparent(true)

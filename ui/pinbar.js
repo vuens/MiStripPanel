@@ -290,6 +290,19 @@ async function boot() {
     paint();
   });
   bindDrop();
+
+  // 自检用（开发期）：MiStripPanel.exe --self-test-pinbar 会给本页带上 ?selftest=rc，
+  // 到点自己朝第一颗按钮派发一次 contextmenu，等价于用户真去右键——用来验证
+  // 「右键弹设置窗」这条链路不会把主线程卡住。正常启动不会带参数，不影响使用。
+  if (location.search.includes('selftest=rc')) {
+    setTimeout(() => {
+      const el = document.querySelector('.pin');
+      if (el) {
+        el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+        invoke('log_client', { msg: 'selftest: 已派发 contextmenu' }).catch(() => {});
+      }
+    }, 2500);
+  }
 }
 
 boot();

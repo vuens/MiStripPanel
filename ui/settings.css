@@ -111,9 +111,12 @@ select:focus, input:focus { outline: 1px solid rgba(120, 180, 255, 0.55); }
 .tbline .spacer { width: 12px; }
 .sel-small { max-width: 150px; flex: 0 0 auto !important; }
 
+/* 原程序是 QGridLayout：两列、列间 8、行间 6，每列最小 430。
+   这里必须用 minmax(0,1fr)：写成 1fr 时列宽不会被压到内容最小宽以下，
+   右边那一列就会被顶出窗口、卡片右半边（大小/单双行下拉）被裁掉。 */
 .cards {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px;
-  align-content: start;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px 8px; align-content: start;
 }
 .card {
   background: rgba(255, 255, 255, 0.05); border-radius: 8px;

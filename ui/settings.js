@@ -634,6 +634,25 @@ function renderCards() {
     spanSel.onchange = () => { it.span = spanSel.value; persist(); };
     l2.appendChild(spanSel);
 
+    // 原程序这一格的顺序：上排/下排 · 形状 · 大小 · 单行/双行 · 左侧/右侧（只有快捷方式有）
+    // 别的卡留一个同宽空位，好让各列对齐
+    if (it.key.startsWith('link:')) {
+      const sideSel = document.createElement('select');
+      sideSel.style.width = '76px';
+      fill(sideSel, [{ v: 'left', t: '左侧' }, { v: 'right', t: '右侧' }], (it.extra && it.extra.side) || 'right');
+      sideSel.title = '这颗快捷方式站到开关按钮们的左边还是右边（左侧＝排在整队最前面）';
+      sideSel.onchange = () => {
+        if (!it.extra) it.extra = {};
+        it.extra.side = sideSel.value;
+        persist();
+      };
+      l2.appendChild(sideSel);
+    } else {
+      const pad = document.createElement('div');
+      pad.className = 'pad';
+      l2.appendChild(pad);
+    }
+
     card.appendChild(l1);
     card.appendChild(l2);
     card.dataset.key = it.key;
