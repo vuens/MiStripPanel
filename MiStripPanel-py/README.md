@@ -7,11 +7,18 @@
 
 不经过 Home Assistant，直接用小米账号直连米家云：`passToken → ssecurity + serviceToken → api.io.mi.com miotspec`。
 
-- 版本：**1.1.0**
+- 版本：**1.1.1（最终版）**
 - 平台：Windows 10 / 11
 - 许可：MIT
 
-## 下载即用
+## 下载即用（最终版成品）
+
+- GitHub：[MiStripPanel-1.1.1-win64.zip](https://github.com/vuens/MiStripPanel/releases/download/v1.1.1/MiStripPanel-1.1.1-win64.zip)
+- Gitee（国内更快）：[MiStripPanel-1.1.1-win64.zip](https://gitee.com/vuens/MiStripPanel/releases/download/v1.1.1/MiStripPanel-1.1.1-win64.zip)
+
+解压到任意文件夹，双击 `MiStripPanel.exe`。1.1.1 之后不再出新的 Python 版，新功能只进仓库根目录的正式版。
+
+## 下载即用（Release 页）
 
 GitHub：[Releases](https://github.com/vuens/MiStripPanel/releases) · Gitee：[发行版](https://gitee.com/vuens/MiStripPanel/releases)
 

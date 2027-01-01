@@ -80,10 +80,16 @@ MiStripPanel.exe --settings      直接打开详细设置
 MiStripPanel.exe --service-install / --service-uninstall / --service-status   守护服务
 ```
 
-## 旧版（Python 1.1.1）
+## 旧版（Python 1.1.1，最终版）
 
-`MiStripPanel-py/` 是上一代 Python + PyQt6 实现，功能对得上但不再加功能、不修 bug。
-只想跑它：进那个目录，`python -m venv .venv` → `pip install -r requirements.txt` → `python panel.py`；
+`MiStripPanel-py/` 是上一代 Python + PyQt6 实现，功能对得上但不再加功能、不修 bug，1.1.1 就是它的最终版。
+
+最终版成品直接下（解压双击 `MiStripPanel.exe`，41 MB）：
+
+- GitHub：[MiStripPanel-1.1.1-win64.zip](https://github.com/vuens/MiStripPanel/releases/download/v1.1.1/MiStripPanel-1.1.1-win64.zip)
+- Gitee（国内更快）：[MiStripPanel-1.1.1-win64.zip](https://gitee.com/vuens/MiStripPanel/releases/download/v1.1.1/MiStripPanel-1.1.1-win64.zip)
+
+只想跑源码：进 `MiStripPanel-py/`，`python -m venv .venv` → `pip install -r requirements.txt` → `python panel.py`；
 自己打包用同目录的 `build.ps1`。它与本版共用同一份 `config.json` 字段，装到同一个目录可以互相接手。
 
 ## 已知限制
