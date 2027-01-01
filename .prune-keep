@@ -1,0 +1,6 @@
+# 发布清理白名单：这里列出的 tag 对应的 Release 永久保留，不参与「只留最近 N 个」的清理。
+# 一行一个 tag，# 开头是注释。工作区脚本 github-publish/scripts/prune-releases.ps1 会自动读取。
+#
+# Python + PyQt6 版（1.1.1）已被冻结并让位给 Tauri 2 + Rust 正式版，但它的最终版成品永久保留一份，
+# 谁想跑旧版随时能下：README 里也放了直链，靠这个 Release 的附件兜住。
+v1.1.1
